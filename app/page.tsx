@@ -1,66 +1,98 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+'use client';
+
+import { useState, useRef, FormEvent } from 'react';
+import { searchFlights, Flight } from '@/lib/mockFlights';
 
 export default function Home() {
+  const [flightNumber, setFlightNumber] = useState('');
+  const [results, setResults] = useState<Flight[]>([]);
+  const [isSearching, setIsSearching] = useState(false);
+  const [hasSearched, setHasSearched] = useState(false);
+  const audioRef = useRef<HTMLAudioElement>(null);
+
+  const handleSearch = async (e: FormEvent) => {
+    e.preventDefault();
+
+    // Play sound
+    if (audioRef.current) {
+      audioRef.current.currentTime = 0;
+      audioRef.current.play().catch(() => {
+        // Ignore autoplay errors
+      });
+    }
+
+    if (!flightNumber.trim()) return;
+
+    setIsSearching(true);
+    setHasSearched(false); // Reset to show searching state clearly if needed, or keep previous results until new ones arrive. 
+    // Actually, let's clear results to show "Scanning..."
+    setResults([]);
+
+    try {
+      const flights = await searchFlights(flightNumber);
+      setResults(flights);
+    } catch (error) {
+      console.error("Search failed", error);
+    } finally {
+      setIsSearching(false);
+      setHasSearched(true);
+    }
+  };
+
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <main className="arcade-container">
+      <h1 className="arcade-title">Flight Arcade</h1>
+      <p className="arcade-subtitle">Type your flight number to see details</p>
+
+      <form onSubmit={handleSearch} className="arcade-form">
+        <input
+          type="text"
+          className="arcade-input"
+          placeholder="FLIGHT NO."
+          value={flightNumber}
+          onChange={(e) => setFlightNumber(e.target.value)}
+          disabled={isSearching}
         />
-        <div className={styles.intro}>
-          <h1>To get started, edit the page.tsx file.</h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+        <button type="submit" className="arcade-button" disabled={isSearching}>
+          {isSearching ? 'SEARCHING...' : 'START'}
+        </button>
+      </form>
+
+      <div className="status-line">
+        {!hasSearched && !isSearching && "INSERT COIN (OR FLIGHT NUMBER)"}
+        {isSearching && "SCANNING SKYWAYS..."}
+        {hasSearched && !isSearching && results.length === 0 && (
+          <span className="status-error">NO FLIGHTS FOUND</span>
+        )}
+        {hasSearched && !isSearching && results.length > 0 && (
+          <span>{results.length} FLIGHT(S) FOUND</span>
+        )}
+      </div>
+
+      {results.length > 0 && (
+        <div className="results-container">
+          {results.map((flight) => (
+            <div key={flight.id} className="flight-card">
+              <div className="flight-number">{flight.flightNumber}</div>
+              <div className="flight-details">
+                <div className="flight-leg">
+                  <span className="leg-label">DEPARTURE</span>
+                  <span className="leg-time">{flight.departureTime.split(' ')[1]}</span>
+                  <span className="leg-loc">{flight.departureCity} ({flight.departureCode})</span>
+                </div>
+                <div className="flight-leg" style={{ textAlign: 'right' }}>
+                  <span className="leg-label">ARRIVAL</span>
+                  <span className="leg-time">{flight.arrivalTime.split(' ')[1]}</span>
+                  <span className="leg-loc">{flight.arrivalCity} ({flight.arrivalCode})</span>
+                </div>
+              </div>
+            </div>
+          ))}
         </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+      )}
+
+      {/* Sound Effect */}
+      <audio ref={audioRef} src="/sounds/arcade-beep.mp3" />
+    </main>
   );
 }

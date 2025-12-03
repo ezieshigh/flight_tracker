@@ -1,42 +1,185 @@
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
-html,
-body {
-  max-width: 100vw;
-  overflow-x: hidden;
-}
-
-body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  --neon-pink: #ff00ff;
+  --neon-cyan: #00ffff;
+  --neon-green: #00ff00;
+  --neon-red: #ff0000;
+  --bg-dark: #111;
+  --arcade-border: 4px solid var(--neon-cyan);
 }
 
 * {
   box-sizing: border-box;
-  padding: 0;
   margin: 0;
+  padding: 0;
 }
 
-a {
-  color: inherit;
-  text-decoration: none;
+body {
+  background: radial-gradient(circle at center, #222 0%, #000 100%);
+  color: #fff;
+  /* Font will be set by Next.js font loader on body class */
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow-x: hidden;
 }
 
-@media (prefers-color-scheme: dark) {
-  html {
-    color-scheme: dark;
-  }
+/* Arcade Container */
+.arcade-container {
+  background: #000;
+  border: var(--arcade-border);
+  border-radius: 20px;
+  box-shadow: 0 0 20px var(--neon-cyan), inset 0 0 20px var(--neon-cyan);
+  padding: 40px;
+  max-width: 600px;
+  width: 90%;
+  text-align: center;
+  position: relative;
+}
+
+/* Title */
+.arcade-title {
+  font-size: 2.0rem; /* Adjusted for better fit on smaller screens if needed */
+  color: var(--neon-pink);
+  text-shadow: 4px 4px 0px var(--neon-cyan);
+  margin-bottom: 10px;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  line-height: 1.4;
+}
+
+.arcade-subtitle {
+  color: #ccc;
+  margin-bottom: 30px;
+  font-size: 0.8rem;
+  font-family: monospace; /* Keep subtitle readable */
+  line-height: 1.5;
+}
+
+/* Form */
+.arcade-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.arcade-input {
+  background: #222;
+  border: 2px solid var(--neon-green);
+  color: var(--neon-green);
+  padding: 15px;
+  font-size: 1.2rem;
+  font-family: inherit;
+  text-align: center;
+  outline: none;
+  text-transform: uppercase;
+  box-shadow: 0 0 10px var(--neon-green);
+}
+
+.arcade-input::placeholder {
+  color: #444;
+}
+
+.arcade-button {
+  background: var(--neon-pink);
+  border: none;
+  color: #fff;
+  padding: 15px;
+  font-size: 1.2rem;
+  font-family: inherit;
+  cursor: pointer;
+  text-transform: uppercase;
+  box-shadow: 0 5px 0 #b300b3;
+  transition: all 0.1s;
+  margin-top: 10px;
+}
+
+.arcade-button:active:not(:disabled) {
+  transform: translateY(5px);
+  box-shadow: none;
+}
+
+.arcade-button:disabled {
+  background: #555;
+  box-shadow: none;
+  cursor: not-allowed;
+  color: #888;
+  transform: translateY(5px);
+}
+
+/* Status Line */
+.status-line {
+  margin-top: 20px;
+  font-size: 0.9rem;
+  min-height: 1.5em;
+  color: var(--neon-cyan);
+  letter-spacing: 1px;
+}
+
+.status-error {
+  color: var(--neon-red);
+  text-shadow: 0 0 5px var(--neon-red);
+}
+
+/* Results */
+.results-container {
+  margin-top: 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.flight-card {
+  border: 2px solid var(--neon-green);
+  padding: 15px;
+  background: #111;
+  text-align: left;
+  box-shadow: 0 0 5px var(--neon-green);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.flight-card:hover {
+  transform: scale(1.02);
+  box-shadow: 0 0 15px var(--neon-green);
+}
+
+.flight-number {
+  font-size: 1.2rem;
+  color: var(--neon-pink);
+  margin-bottom: 10px;
+  border-bottom: 1px dashed #444;
+  padding-bottom: 5px;
+}
+
+.flight-details {
+  display: flex;
+  justify-content: space-between;
+  font-family: monospace; /* Keep details readable */
+  font-size: 0.8rem;
+  color: #eee;
+  gap: 10px;
+}
+
+.flight-leg {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.leg-label {
+  color: #888;
+  font-size: 0.6rem;
+  margin-bottom: 4px;
+  text-transform: uppercase;
+}
+
+.leg-time {
+  color: var(--neon-cyan);
+  font-weight: bold;
+  margin-bottom: 2px;
+}
+
+.leg-loc {
+  color: #fff;
 }
